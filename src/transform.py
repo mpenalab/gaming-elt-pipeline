@@ -28,7 +28,8 @@ def transform_match_to_silver(match_id: str, raw_json: Dict[str, Any]) -> List[D
         record = {
             "match_id": match_id,
             "puuid": participant.puuid,
-            "summoner_name": participant.summonerName,
+            "summoner_name": f"{participant.riotIdGameName}#{participant.riotIdTagLine}",
+            "champion_name": participant.championName,
             "champion_name": participant.championName,
             "team_position": participant.teamPosition,
             "kills": participant.kills,

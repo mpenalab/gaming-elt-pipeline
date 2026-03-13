@@ -8,7 +8,8 @@ from typing import List, Dict, Any
 class ParticipantSchema(BaseModel):
     """Define exactamente qué datos nos importan de cada jugador."""
     puuid: str
-    summonerName: str = Field(default="Jugador Desconocido")
+    riotIdGameName: str = Field(default="Desconocido")
+    riotIdTagLine: str = Field(default="NA")
     championName: str
     teamPosition: str = Field(default="UNKNOWN")
     kills: int
