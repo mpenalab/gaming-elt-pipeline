@@ -43,3 +43,34 @@ def get_match_data(match_id: str) -> dict:
     except Exception as e:
         print(f"❌ Error de red al intentar conectar con Riot Games: {e}")
         return None
+
+def get_puuid_by_riot_id(game_name: str, tag_line: str) -> str:
+    """Busca el PUUID único de un jugador usando su Riot ID."""
+    print(f"🔍 Buscando al jugador {game_name}#{tag_line}...")
+    
+    # Usamos el endpoint regional de cuentas (account-v1)
+    url = f"https://europe.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{game_name}/{tag_line}"
+    headers = {"X-Riot-Token": RIOT_API_KEY}
+    
+    response = requests.get(url, headers=headers)
+    if response.status_code == 200:
+        return response.json().get("puuid")
+    else:
+        print(f"❌ Jugador no encontrado. Código: {response.status_code}")
+        return None
+
+def get_recent_match_ids(puuid: str, count: int = 5) -> list:
+    """Obtiene una lista con los IDs de las últimas X partidas de un jugador."""
+    print(f"📅 Buscando las últimas {count} partidas...")
+    
+    url = f"https://europe.api.riotgames.com/lol/match/v5/matches/by-puuid/{puuid}/ids?start=0&count={count}"
+    headers = {"X-Riot-Token": RIOT_API_KEY}
+    
+    response = requests.get(url, headers=headers)
+    if response.status_code == 200:
+        match_ids = response.json()
+        print(f"✅ Se encontraron {len(match_ids)} partidas.")
+        return match_ids
+    else:
+        print(f"❌ Error buscando el historial. Código: {response.status_code}")
+        return []
