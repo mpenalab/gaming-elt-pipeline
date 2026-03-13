@@ -46,3 +46,43 @@ def load_to_bronze(match_id: str, raw_data: dict):
     finally:
         cursor.close()
         conn.close()
+
+def load_to_silver(records: list):
+    """
+    Inserta una lista de registros aplanados (diccionarios) en la tabla silver_match_players.
+    Utiliza executemany para hacer una inserción masiva (bulk insert) muy eficiente.
+    """
+    if not records:
+        print("⚠️ No hay registros para insertar en la Capa Plata.")
+        return
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    # La consulta SQL usando los nombres de las llaves del diccionario de Python
+    query = """
+        INSERT INTO silver_match_players (
+            match_id, puuid, summoner_name, champion_name, team_position,
+            kills, deaths, assists, kda_ratio, win, damage_dealt, gold_earned,
+            game_mode, game_version
+        ) VALUES (
+            %(match_id)s, %(puuid)s, %(summoner_name)s, %(champion_name)s, %(team_position)s,
+            %(kills)s, %(deaths)s, %(assists)s, %(kda_ratio)s, %(win)s, %(damage_dealt)s, %(gold_earned)s,
+            %(game_mode)s, %(game_version)s
+        ) ON CONFLICT (match_id, puuid) DO NOTHING;
+    """
+    
+    try:
+        # executemany es magia pura: hace las 10 inserciones en un solo viaje a la base de datos
+        cursor.executemany(query, records)
+        conn.commit()
+        
+        # Como ON CONFLICT silencia duplicados, rowcount nos dice cuántos insertó realmente
+        print(f"💾 {cursor.rowcount} registros de jugadores guardados en la Capa Plata.")
+            
+    except psycopg2.Error as e:
+        print(f"❌ Error insertando datos en la Capa Plata: {e}")
+        conn.rollback()
+    finally:
+        cursor.close()
+        conn.close()
