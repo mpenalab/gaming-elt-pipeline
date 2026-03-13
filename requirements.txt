@@ -1,0 +1,11 @@
+# Extracción (Peticiones a la API)
+requests==2.31.0
+
+# Base de datos (Driver de PostgreSQL)
+psycopg2-binary==2.9.9
+
+# Validación de Datos (Estándar de la industria)
+pydantic==2.6.4
+
+# Seguridad y Configuración (Lectura del archivo .env)
+python-dotenv==1.0.1
