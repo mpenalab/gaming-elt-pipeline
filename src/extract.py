@@ -1,6 +1,6 @@
 import sys
 from api import get_match_data
-from db import load_to_bronze, load_to_silver
+from db import load_to_bronze, load_to_silver, update_gold_layer
 from transform import transform_match_to_silver
 
 # Partida de prueba (puedes cambiarla por cualquier otra de Riot)
@@ -38,6 +38,13 @@ def run_pipeline(match_id: str):
     # 4. LOAD SILVER (Lista de Diccionarios -> DB Capa Plata)
     # ==========================================
     load_to_silver(silver_records)
+
+    print("\n✨ Pipeline completado con éxito. ¡Datos listos para análisis!")
+
+    # ==========================================
+    # 5. TRANSFORM GOLD (Actualizar métricas analíticas)
+    # ==========================================
+    update_gold_layer()
 
     print("\n✨ Pipeline completado con éxito. ¡Datos listos para análisis!")
 

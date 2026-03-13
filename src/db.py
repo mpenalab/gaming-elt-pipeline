@@ -86,3 +86,31 @@ def load_to_silver(records: list):
     finally:
         cursor.close()
         conn.close()
+
+import os # Asegúrate de que 'os' esté importado al inicio del archivo
+
+def update_gold_layer():
+    """
+    Ejecuta el script SQL que recalcula las métricas de la Capa Oro.
+    """
+    print("📈 Actualizando métricas agregadas en la Capa Oro...")
+    
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    try:
+        # Leemos el archivo SQL que acabamos de crear
+        with open("sql/03_init_gold.sql", "r", encoding="utf-8") as file:
+            sql_script = file.read()
+            
+        # Ejecutamos todo el script (Creación + Truncate + Insert)
+        cursor.execute(sql_script)
+        conn.commit()
+        print("🥇 ¡Capa Oro actualizada con éxito!")
+            
+    except Exception as e:
+        print(f"❌ Error construyendo la Capa Oro: {e}")
+        conn.rollback()
+    finally:
+        cursor.close()
+        conn.close()
