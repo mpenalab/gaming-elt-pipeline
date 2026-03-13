@@ -5,6 +5,9 @@ from config import settings
 def get_db_connection():
     """Crea y retorna una conexión a la base de datos PostgreSQL."""
     try:
+        # ¡Esta línea nos mostrará exactamente si hay caracteres ocultos!
+        print(f"🔍 Intentando conectar con: {repr(settings.db_connection_string)}") 
+        
         conn = psycopg2.connect(settings.db_connection_string)
         return conn
     except psycopg2.Error as e:

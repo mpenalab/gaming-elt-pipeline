@@ -6,11 +6,11 @@ services:
     container_name: gaming_postgres
     restart: always
     environment:
-      POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-admin123}
-      POSTGRES_DB: ${DB_NAME:-gaming_analytics}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: gaming_analytics
     ports:
-      - "5432:5432"
+      - "5444:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
 
