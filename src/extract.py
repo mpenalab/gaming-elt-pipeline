@@ -42,15 +42,14 @@ def extract_match_data(match_id: str) -> Dict[str, Any]:
         raise SystemExit(e)
 
 if __name__ == "__main__":
-    # Formato de ID de partida en Riot: REGION_NUMERO (Ejemplo: LA1_1234567890 o NA1_9876543210)
-    # Nota: Pon un ID de partida real de tu región aquí para que funcione la prueba.
-    TEST_MATCH_ID = "LA1_1234567890" 
+    TEST_MATCH_ID = "EUW1_7775579616" 
     
-    # Ejecutamos la extracción
+    # 1. Extracción (E)
     raw_data = extract_match_data(TEST_MATCH_ID)
     
-    # Imprimimos algunos metadatos para comprobar que el JSON es real
-    print("\n✅ ¡Extracción exitosa!")
+    print("\n✅ ¡Extracción exitosa desde Riot Games!")
     print(f"🎮 Modo de juego: {raw_data.get('info', {}).get('gameMode', 'Desconocido')}")
-    print(f"⏱️ Duración: {raw_data.get('info', {}).get('gameDuration', 0)} segundos")
-    print(f"🛠️ Versión (Parche): {raw_data.get('info', {}).get('gameVersion', 'Desconocida')}")
+    
+    # 2. Carga (L) - Guardamos en PostgreSQL
+    from db import load_to_bronze # Lo importamos aquí para la prueba
+    load_to_bronze(TEST_MATCH_ID, raw_data)

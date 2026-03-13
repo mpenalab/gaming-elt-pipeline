@@ -1,0 +1,45 @@
+import psycopg2
+import json
+from config import settings
+
+def get_db_connection():
+    """Crea y retorna una conexión a la base de datos PostgreSQL."""
+    try:
+        conn = psycopg2.connect(settings.db_connection_string)
+        return conn
+    except psycopg2.Error as e:
+        print(f"❌ Error conectando a la base de datos: {e}")
+        raise SystemExit(e)
+
+def load_to_bronze(match_id: str, raw_data: dict):
+    """
+    Inserta el JSON crudo de la partida en la tabla bronze_match_data.
+    Usa la cláusula ON CONFLICT para no duplicar partidas si corremos el script dos veces.
+    """
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    # Consulta SQL con upsert (si ya existe, no hace nada para evitar errores)
+    query = """
+        INSERT INTO bronze_match_data (match_id, raw_data)
+        VALUES (%s, %s)
+        ON CONFLICT (match_id) DO NOTHING;
+    """
+    
+    try:
+        # Convertimos el diccionario de Python a un string JSON válido para PostgreSQL
+        cursor.execute(query, (match_id, json.dumps(raw_data)))
+        conn.commit()
+        
+        # Verificamos si realmente insertó una fila nueva
+        if cursor.rowcount > 0:
+            print(f"💾 Partida {match_id} guardada exitosamente en la Capa Bronce.")
+        else:
+            print(f"⏩ La partida {match_id} ya existía en la base de datos. Saltando...")
+            
+    except psycopg2.Error as e:
+        print(f"❌ Error insertando datos en PostgreSQL: {e}")
+        conn.rollback()
+    finally:
+        cursor.close()
+        conn.close()
